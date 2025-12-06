@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Romantic Letter Interface</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #4b004b, #900050); /* Pink and purple combo as requested */
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Falling sparkling stardust - now with Valentine x Christmas colors */
+.stardust {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow: 0 0 8px 2px white;
+  animation: fall linear infinite, twinkle 1.5s infinite alternate;
+}
+
+@keyframes fall {
+  0% { transform: translateY(-10px); opacity:1; }
+  100% { transform: translateY(110vh); opacity:0; }
+}
+
+@keyframes twinkle {
+  0% { opacity: 0.5; }
+  50% { opacity: 1; }
+  100% { opacity: 0.5; }
+}
+
+/* Navigation */
+nav {
+  position: fixed;
+  top: 10px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  z-index: 20;
+}
+nav button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 10px;
+  background: #a64dff;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* Sections */
+.section {
+  display: none;
+  position: fixed;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 95%;
+  height: 82%;
+  background: #fff0f5;
+  border-radius: 14px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.18);
+  overflow: hidden;
+  padding: 0;
+}
+.active { display: block; }
+
+/* Envelope - bigger as requested, with triangular flaps */
+.envelope-wrapper {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.envelope {
+  width: 500px; /* Bigger */
+  height: 350px; /* Bigger */
+  position: relative;
+  perspective: 1200px;
+  cursor: pointer;
+}
+
+/* Envelope body */
+.env-body {
+  width: 100%;
+  height: 100%;
+  background: #ffdaf0;
+  border-radius: 8px;
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  border: 2px solid #d18ee0;
+  overflow: hidden;
+}
+
+/* Top flap - triangular */
+.flap-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  background: #f3b4ff;
+  border: 2px solid #d18ee0;
+  border-bottom: none;
+  clip-path: polygon(0% 0%, 100% 0%, 50% 100%); /* Triangular */
+  z-index: 3;
+  transform-origin: top center;
+  transition: transform 1s ease-in-out;
+}
+
+/* Bottom flap - triangular */
+.flap-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  background: #f3b4ff;
+  border: 2px solid #d18ee0;
+  border-top: none;
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%); /* Triangular */
+  z-index: 3;
+  transform-origin: bottom center;
+  transition: transform 1s ease-in-out;
+}
+
+/* Open flaps */
+.open .flap-top { transform: rotateX(-180deg); }
+.open .flap-bottom { transform: rotateX(180deg); }
+
+/* Letter - special look with parchment and holiday touches */
+.letter-sheet {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 90%;
+  height: 90%;
+  background: #fff;
+  padding: 30px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  font-size: 17px;
+  line-height: 1.6;
+  border-radius: 10px;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 1s cubic-bezier(0.23, 1, 0.32, 1);
+  z-index: 2;
+  /* Special holiday styling: red/green accents */
+  border: 2px solid #d32f2f; /* Red border for Valentine/Christmas */
+  box-shadow: 0 0 10px rgba(211, 47, 47, 0.3), inset 0 0 10px rgba(0,0,0,0.1);
+}
+.open .letter-sheet { transform: translate(-50%, -50%) scale(1); }
+
+/* Photos grid - changed to horizontal scrollable row */
+.photos-grid {
+  display: flex;
+  flex-direction: column; /* vertical */
+  gap: 15px;
+  padding: 15px;
+  height: 90%;
+  overflow-y: auto; /* vertical scrolling */
+  overflow-x: hidden; /* remove horizontal scroll */
+}
+
+.photos-grid img {
+  width: 70%; /* or any width you want */
+  max-width: 300px;
+  height: auto;
+  border-radius: 12px;
+  align-self: center; /* centers each photo */
+  cursor: pointer;
+  transition: transform 0.3s;
+}
+
+.photos-grid img:hover {
+  transform: scale(1.05);
+}
+.photos-grid img:hover { transform: scale(1.05); }
+
+/* Music playlist */
+.track {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(166, 77, 255, 0.1);
+  padding: 12px;
+  margin: 10px 15px;
+  border-radius: 10px;
+}
+.track div { display: flex; align-items: center; gap: 10px; }
+.track button {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 8px;
+  background: #a64dff;
+  color: white;
+  cursor: pointer;
+}
+
+/* Valentine x Christmas theme additions */
+body::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text x="50" y="50" font-size="20" fill="%23d32f2f" text-anchor="middle">❤️</text></svg>') repeat, url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text x="50" y="50" font-size="20" fill="%23009688" text-anchor="middle">🎄</text></svg>') repeat;
+  opacity: 0.1;
+  pointer-events: none;
+  z-index: -1;
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <button onclick="showSection('letter')">Letter</button>
+  <button onclick="showSection('music')">Music</button>
+  <button onclick="showSection('photos')">Photos</button>
+</nav>
+
+<!-- LETTER SECTION -->
+<div id="letter" class="section active">
+  <div class="envelope-wrapper">
+    <div class="envelope" id="env" onclick="openEnvelope()">
+      <div class="env-body"></div>
+      <div class="flap-top"></div>
+      <div class="flap-bottom"></div>
+      <div class="letter-sheet" id="letterContent">
+<p>
+My dearest heart,<br><br>
+Hello! It’s me again, extending my gratitude for having you in my life. Loving you has brought so much light into my world. It’s in the way you smile and the way you look at me like I matter. Every day, I thank God because He already answered one of my prayers.<br><br>
+I’m super duper grateful to have you through ups and downs. You’ve been my sumbungan when I’m not okay or when I’m having bad days, even though you also have things on your plate. That’s why I fell even more for you because loving is not just about being happy, but surviving with the person you love, surviving each day and having each other’s backs.<br><br>
+You’ve become my comfort zone, and I’m just returning the favor because you’re a wonderful person and you deserve it. Your smile costs more than anything. I’m loving you in every possible way.<br><br>
+Again, thank you! You really deserve it 🤗💗<br>
+Lovelotsss!!!
+</p>
+      </div>
+    </div>
+  </div>
+</div>
+  
+ <!-- MUSIC SECTION -->
+<div id="music" class="section">
+  <h2 style="text-align:center; color:white;">Songs</h2>
+
+  <!-- Playlist Buttons -->
+  <div class="track"><div>Blue.mp3</div><button onclick="playSong('Blue.mp3')">Play</button></div>
+  <div class="track"><div>last night on earth.mp3</div><button onclick="playSong('last night on earth.mp3')">Play</button></div>
+  <div class="track"><div>Balisong.mp3</div><button onclick="playSong('Balisong .mp3')">Play</button></div>
+  <div class="track"><div>Your Universe.mp3</div><button onclick="playSong('Your Universe.mp3')">Play</button></div>
+
+  <!-- Audio Player -->
+  <audio id="songPlayer" controls style="width:90%; margin: 20px auto; display:block;"></audio>
+ <!-- Lyrics Panel at the Bottom -->
+<div id="lyricsBox" 
+     style="width:90%; 
+            height:400px;            /* taller panel */
+            margin: 20px auto; 
+            background: rgba(255,192,203,0.2);
+            backdrop-filter: blur(5px);
+            border-radius: 12px; 
+            padding: 15px; 
+            color: #000;            /* black text */
+            font-size: 40px;        /* approx 2x bigger than normal */
+            font-weight: 600;       /* bold */
+            display: flex;           /* center text vertically/horizontally */
+            justify-content: center;
+            align-items: center;
+            text-align: center;      /* center text inside */
+            overflow-y: auto;
+            box-shadow: 0 0 10px rgba(0,0,0,0.3);
+            border: 1px solid rgba(0,0,0,0.2);">
+    <p style="opacity:0.7; margin:0;">Lyrics will appear here…</p>
+</div>
+
+
+</div>
+
+<!-- PHOTO SECTION -->
+<div id="photos" class="section">
+  <h2 style="text-align:center; color:white;">Photos</h2>
+  <div class="photos-grid">
+    <img src="picture 1.jpeg" alt="">
+    <img src="picture 2.jpeg" alt="">
+    <img src="picture 3.jpeg" alt="">
+    <img src="picture 4.jpeg" alt="">
+    <img src="1000083825.png" alt="">
+  </div>
+</div>
+
+<audio id="bgm" src="background music .mp3"></audio>
+
+
+<script>
+// Lyrics with timestamps
+const lyrics = {
+  "Blue.mp3": [
+    { time: 0, text: "..."},
+    { time: 18, text: "Your morning eyes, I could stare like watching stars" },
+    { time: 26, text: "I could walk you by, and I'll tell without a thought" },
+    { time: 32, text: "You'd be mine, would you mind if I took your hand tonight?" },
+    { time: 40, text: "Know you're all that I want this life" },
+    { time: 47, text: "I'll imagine we fell in love" },
+    { time: 51, text: "I'll nap under moonlight skies with you" },
+    { time: 54, text: "I think I'll picture us, you with the waves" },
+    { time: 58, text: "The ocean's colors on your face" },
+    { time: 62, text: "I'll leave my heart with your air" },
+    { time: 64, text: "So let me fly with you" },
+    { time: 69, text: "Will you be forever with me?" },
+    { time: 74, text: "..."},
+    { time: 106, text: "My love will always stay by you" },
+    { time: 112, text: "I'll keep it safe, so don't you worry a thing" },
+    { time: 117, text: "I'll tell you I love you more" },
+    { time: 121, text: "It's stuck with you forever, so promise you won't let it go" },
+    { time: 128, text: "I'll trust the universe will always bring me to you" },
+    { time: 136, text: "I'll imagine we fell in love" },
+    { time: 139, text: "I'll nap under moonlight skies with you" },
+    { time: 143, text: "I think I'll picture us, you with the waves" },
+    { time: 147, text: "The ocean's colors on your face" },
+    { time: 150, text: "I'll leave my heart with your air" },
+    { time: 155, text: "So let me fly with you" },
+    { time: 158, text: "Will you be forever with me?" }
+  ],
+  "last night on earth.mp3": [
+    { time:0, text: "..."},
+    { time: 16, text: "I text a postcard sent to you" },
+    { time: 20, text: "Did it go through?" },
+    { time: 25, text: "Sendin' all my love to you" },
+    { time: 32, text: "You are the moonlight of my life" },
+    { time: 37, text: "Every night" },
+    { time: 40, text: "Givin' all my love to you" },
+    { time: 49, text: "My beatin' heart belongs to you" },
+    { time: 56, text: "I walked for miles 'til I found you" },
+    { time: 64, text: "I'm here to honour you" },
+    { time: 67, text: "If I lose everything in the fire" },
+    { time: 73, text: "I'm sendin' all my love to you" },
+    { time: 77, text: "..."},
+    { time: 92, text: "With every breath that I am worth" },
+    { time: 96, text: "Here on Earth" },
+    { time: 100, text: "I'm sendin' all my love to you" },
+    { time: 108, text: "So if you dare to second-guess" },
+    { time: 112, text: "You can rest" },
+    { time: 116, text: "Assured that all my love's for you" },
+    { time: 124, text: "My beatin' heart belongs to you" },
+    { time: 132, text: "I walked for miles 'til I found you" },
+    { time: 140, text: "I'm here to honour you" },
+    { time: 143, text: "If I lose everything in the fire" },
+    { time: 149, text: "I'm sendin' all my love to you" },
+    { time: 153, text: "..."},
+    { time: 184, text: "My beatin' heart belongs to you" },
+    { time: 192, text: "I walked for miles 'til I found you" },
+    { time: 200, text: "I'm here to honour you" },
+    { time: 203, text: "If I lose everything in the fire" },
+    { time: 209, text: "Did I ever make it through?" }
+  ],
+  "Balisong .mp3": [
+    { time: 0, text: "Your face lights up the sky on the highway" },
+    { time: 11.44, text: "Someday you'll share your world with me someday" },
+    { time: 23.30, text: "You mesmerize me with diamond eyes" },
+    { time: 28.46, text: "I try to fool myself to think I'll be alright" },
+    { time: 34.41, text: "But I am losing all control" },
+    { time: 39.68, text: "My mind my heart my body and my soul" },
+    { time: 48.25, text: "Never in my life have I been more sure" },
+    { time: 54.65, text: "So come on up to me and close the door" },
+    { time: 60, text: "Nobody's made me feel this way before" },
+    { time: 66, text: "You're everything I wanted and more" },
+    { time: 81, text: "To speak or not to where to begin" },
+    { time: 87, text: "Your great dilemmas I'm finding myself in" },
+    { time: 92, text: "For all I know you only see me as a friend" },
+    { time: 97, text: "I try to tell myself wake up fool this fairy tale's got to end" },
+    { time: 106, text: "Never in my life have I been more sure" },
+    { time: 112, text: "So come on up to me and close the door" },
+    { time: 119, text: "Nobody's made me feel this way before" },
+    { time: 125, text: "You're everything I wanted (more)" },
+    { time: 155, text: "Never in my life have I been more sure" },
+    { time: 161, text: "So come on up to me and close the door" },
+    { time: 167, text: "Nobody's made me feel this way before" },
+    { time: 198, text: "You're everything I wanted (more)" }
+  ],
+  "Your Universe.mp3": [
+    { time: 1, text: "Tell me something" },
+    { time: 3, text: "When the rain falls on my face" },
+    { time: 9, text: "How do you quickly replace it with" },
+    { time: 15, text: "A golden summer smile?" },
+    { time: 18, text: "..." },
+    { time: 20, text: "Tell me something" },
+    { time: 22, text: "When I'm feelin' tired and afraid" },
+    { time: 28, text: "How do you know just what to say" },
+    { time: 31, text: "To make everything alright?" },
+    { time: 37, text: "..." },
+    { time: 41, text: "I don't think that you even realize" },
+    { time: 43, text: "The joy you make me feel when I'm inside" },
+    { time: 47, text: "Your universe" },
+    { time: 52, text: "You hold me like I'm the one who's precious" },
+    { time: 54, text: "I hate to break it to you but it's just" },
+    { time: 57, text: "The other way around" },
+    { time: 61, text: "You can thank your stars all you want but" },
+    { time: 65, text: "I'll always be the lucky one" },
+    { time: 69, text: "..." },
+    { time: 74, text: "Tell me something" },
+    { time: 77, text: "When I'm 'bout to lose control" },
+    { time: 82, text: "How do you patiently hold my hand" },
+    { time: 88, text: "And gently calm me down?" },
+    { time: 92, text: "..." },
+    { time: 95, text: "Tell me something" },
+    { time: 96, text: "When you sing and when you laugh" },
+    { time: 100, text: "Why do I always photograph" },
+    { time: 104, text: "My heart flying way above the clouds?" },
+    { time: 108, text: "..." },
+    { time: 108, text: "I don't think that you even realize" },
+    { time: 110, text: "The joy you make me feel when I'm inside" },
+    { time: 114, text: "Your universe" },
+    { time: 118, text: "You hold me like I'm the one who's precious" },
+    { time: 121, text: "I hate to break it to you but it's just" },
+    { time: 124, text: "The other way around" },
+    { time: 128, text: "You can thank your stars all you want but" },
+    { time: 132, text: "I'll always be the lucky one" },
+    { time: 145, text: "Woah-ooh" },
+    { time: 151, text: "Woah-ooh" },
+    { time: 156, text: "Woah-ooh" },
+    { time: 166, text: "..." },
+    { time: 166, text: "I don't think that you even realize" },
+    { time: 169, text: "The joy you make me feel when I'm inside" },
+    { time: 172, text: "Your universe" },
+    { time: 177, text: "You hold me like I'm the one who's precious" },
+    { time: 180, text: "I hate to break it to you but it's just" },
+    { time: 182, text: "The other way around" },
+    { time: 187, text: "You can thank your stars all you want but" },
+    { time: 191, text: "I'll always be the lucky one" },
+    { time: 203, text: "You can thank your stars all you want but" },
+    { time: 207, text: "I'll always be the lucky one" },
+    { time: 218, text: "I'll always be the lucky one" },
+    { time: 226, text: "I'll always be the lucky one" },
+    { time: 231, text: "..." }
+   ]
+};
+
+let currentLyricIndex = 0;
+
+function showSection(sec) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(sec).classList.add('active');
+  if(sec !== 'letter') document.getElementById('bgm').pause();
+}
+
+function openEnvelope() {
+  const env = document.getElementById('env');
+  env.classList.add('open');
+  const bgm = document.getElementById('bgm');
+  bgm.currentTime = 0;
+  bgm.play();
+}
+
+function playSong(src) {
+  const player = document.getElementById('songPlayer');
+  const lyricsBox = document.getElementById('lyricsBox');
+  player.src = src;
+  player.play();
+  currentLyricIndex = 0;
+
+  // Clear previous event
+  player.ontimeupdate = () => {
+    const currentTime = player.currentTime;
+    const lines = lyrics[src];
+
+    // Move the index forward if next line's time has passed
+    while (
+      currentLyricIndex < lines.length - 1 &&
+      currentTime >= lines[currentLyricIndex + 1].time
+    ) {
+      currentLyricIndex++;
+    }
+
+    // Show current lyric
+    if (lines[currentLyricIndex]) {
+      lyricsBox.innerHTML = `<p style="white-space: pre-wrap; font-size:40px; color:Black;">${lines[currentLyricIndex].text}</p>`;
+    }
+  };
+}
+
+// Sparkling stardust
+function createStar() {
+  const star = document.createElement('div');
+  star.classList.add('stardust');
+  star.style.left = Math.random() * 100 + 'vw';
+  const size = 2 + Math.random() * 3;
+  star.style.width = star.style.height = size + 'px';
+  star.style.opacity = 0.5 + Math.random() * 0.5;
+  const colors = ['#ff99cc', '#cc66ff', '#ffffff', '#d32f2f', '#009688'];
+  star.style.background = colors[Math.floor(Math.random() * colors.length)];
+  star.style.boxShadow = `0 0 10px 3px ${star.style.background}`;
+  star.style.animationDuration = (2 + Math.random() * 3) + 's';
+  document.body.appendChild(star);
+  setTimeout(() => { star.remove(); createStar(); }, 4000);
+}
+for (let i = 0; i < 60; i++) { createStar(); }
+</script>
+</body>
+</html>
